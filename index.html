@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>digital escape room</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Digital Escape Room — Protokol & Panggilan Hormat</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#121622; --muted:#141a2a; --text:#e9ecf4; --sub:#a8b0c2;
+    --brand:#8b5cf6; --brand2:#22d3ee; --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    --border:#232a3d; --shadow:0 20px 40px rgba(0,0,0,.35); --r:16px
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:
+      radial-gradient(1200px 600px at 80% -10%,#111428 0%,#0b0d12 60%),
+      linear-gradient(180deg,#0b0d12,#0a0b0f);
+    color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+  .wrap{max-width:1100px;margin:0 auto;padding:22px}
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#0b0d12;font-weight:900;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:1.35rem}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:linear-gradient(180deg,#121624,#0f1322);color:var(--text);padding:8px 12px;border-radius:999px;font-size:.9rem}
+  .btn{border:1px solid var(--border);background:linear-gradient(180deg,#171b2b,#121624);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#0b0d12;font-weight:800}
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .bar{height:10px;background:var(--muted);border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border);margin:12px 0}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .4s ease}
+  .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card .head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .card .body{padding:16px}
+  .muted{color:var(--sub)}
+  .qtitle{font-weight:800}
+  .options{display:grid;gap:10px;margin-top:12px}
+  .opt{border:1px solid var(--border);background:linear-gradient(180deg,#15192b,#111424);padding:14px;border-radius:12px;text-align:left;color:var(--text);cursor:pointer;transition:transform .05s ease,border-color .25s ease}
+  .opt:hover{border-color:#2f3750}
+  .opt.ok{border-color:rgba(16,185,129,.8);box-shadow:0 0 0 2px rgba(16,185,129,.15) inset}
+  .opt.err{border-color:rgba(239,68,68,.8);box-shadow:0 0 0 2px rgba(239,68,68,.1) inset}
+  .controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+  /* Drag & Drop Matching */
+  .dnd{display:grid;gap:12px}
+  .dnd .row{display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center}
+  .drop{min-height:42px;border:1px dashed #3a415a;border-radius:12px;display:grid;place-items:center;background:#0f1220;color:var(--sub)}
+  .token{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:999px;border:1px solid var(--border);background:#0e1222;cursor:grab}
+  .bank{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* Sortable (precedence) */
+  .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .item{padding:12px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(180deg,#141a2e,#111526);display:flex;align-items:center;gap:10px}
+  .handle{width:18px;height:18px;border-radius:4px;background:#1a2240;border:1px solid #2c3554;display:inline-grid;place-items:center;font-size:.8rem;color:#8aa}
+
+  /* Modal (hint/correction) */
+  .sheet{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+  .sheet.active{display:grid}
+  .panel{width:min(720px,92vw);background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+  .ph{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .pb{padding:16px}
+  .kudos{display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:999px}
+  .kudos.ok .dot{background:var(--ok)}
+  .kudos.err .dot{background:var(--err)}
+
+  /* Results & Seat Plan */
+  .results{display:none}
+  .results.active{display:block}
+  .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:700px){.kpi{grid-template-columns:1fr}}
+  .tile{padding:12px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,#13182a,#0f1322)}
+  .seatplan{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+  .seat{border:1px solid var(--border);background:#0c1020;border-radius:10px;min-height:50px;display:grid;place-items:center}
+  .seat.head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#0b0d12;font-weight:900}
+
+  .footer{margin-top:22px;color:var(--sub);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="logo">ER</div>
+      <div>
+        <h1>Digital Escape Room — Protokol & Panggilan Hormat</h1>
+        <div class="muted">Naratif: Anda pegawai protokol yang perlu membuka pelan tempat duduk diraja. Selesaikan 5 teka-teki untuk mendapatkan <strong>5 aksara kata laluan</strong> dan buka kunci!</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="pill">Masa: <span id="timer">00:00</span></span>
+      <span class="pill">Kemajuan: <strong id="progress">0/5</strong></span>
+      <span class="pill">Skor: <strong id="score">0</strong></span>
+      <button id="reset" class="btn">Reset</button>
+    </div>
+  </header>
+
+  <div class="bar" aria-label="Kemajuan"><i id="bar"></i></div>
+
+  <main class="grid" style="margin-top:10px">
+    <!-- LEFT: puzzles container -->
+    <section class="card" id="pzl">
+      <div class="head"><span class="qtitle" id="ptitle">Teka-teki #1</span><span class="muted" id="ptag">—</span></div>
+      <div class="body" id="pbody">
+        <!-- dynamic content here -->
+      </div>
+    </section>
+
+    <!-- RIGHT: HUD / Clues / Password -->
+    <aside class="card">
+      <div class="head"><strong>Papan Kawalan</strong><span class="muted">Petunjuk & Kunci</span></div>
+      <div class="body">
+        <div class="tile"><div class="muted">Kunci ditemui</div>
+          <div id="keys" style="font-size:1.8rem;font-weight:900;letter-spacing:.2rem">— — — — —</div>
+          <small class="muted">Setiap teka-teki yang selesai memberi anda satu aksara.</small>
+        </div>
+        <div class="tile" style="margin-top:10px">
+          <div class="muted">Masukkan Kata Laluan (5 aksara)</div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input id="pwd" maxlength="5" placeholder="xxxxx" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0c1020;color:var(--text)"/>
+            <button class="btn primary" id="unlock">Buka</button>
+          </div>
+          <small id="pwdMsg" class="muted"></small>
+        </div>
+        <div class="tile" style="margin-top:10px">
+          <strong>Nota Protokol Ringkas</strong>
+          <ul class="muted" style="margin:8px 0 0 18px">
+            <li>YAB: Perdana Menteri/TPM/Menteri Besar/Ketua Menteri</li>
+            <li>YB: Menteri/Timbalan Menteri/Ahli Parlimen/ADUN (termasuk YB Senator)</li>
+            <li>TYT: Yang di-Pertua Negeri</li>
+            <li>YAA/YA: Ketua Hakim Negara (YAA) & hakim-hakim (YA)</li>
+            <li>YBhg/YBrs: Gelaran kebesaran & pegawai profesional</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- RESULTS + SEAT PLAN -->
+  <section class="card results" id="results" style="margin-top:12px">
+    <div class="head"><strong>Pelan Tempat Duduk — Dibuka</strong><span class="muted">Contoh ringkas (disesuaikan ikut majlis)</span></div>
+    <div class="body">
+      <div class="kpi">
+        <div class="tile"><div class="muted">Skor</div><div style="font-size:1.8rem;font-weight:900" id="rScore">0/5</div></div>
+        <div class="tile"><div class="muted">Ketepatan</div><div style="font-size:1.8rem;font-weight:900" id="rAcc">0%</div></div>
+        <div class="tile"><div class="muted">Masa</div><div style="font-size:1.8rem;font-weight:900" id="rTime">00:00</div></div>
+      </div>
+      <div class="tile" style="margin-top:12px">
+        <strong>Contoh Pelan — Santapan Diraja (Simplified)</strong>
+        <div class="seatplan" id="plan" aria-label="Seat plan">
+          <!-- 6x2 grid -->
+          <div class="seat">Tetamu 6</div>
+          <div class="seat">Tetamu 5</div>
+          <div class="seat">Tetamu 4</div>
+          <div class="seat">Tetamu 3</div>
+          <div class="seat">Tetamu 2</div>
+          <div class="seat">Tetamu 1</div>
+          <div class="seat head">TYT (GOH)</div>
+          <div class="seat">YAB (MB/KM)</div>
+          <div class="seat">YB (Menteri)</div>
+          <div class="seat">YA (Hakim)</div>
+          <div class="seat">YBhg (Dato')</div>
+          <div class="seat">YBrs (Pengarah)</div>
+        </div>
+        <small class="muted" style="display:block;margin-top:8px">Nota: Ini contoh pedagogi. Protokol sebenar berbeza mengikut negeri, majlis, dan susun atur rasmi semasa.</small>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">© Digital Escape Room — Dibangunkan untuk PdP protokol & adab rasmi. Gunakan bersama bimbingan guru.</div>
+</div>
+
+<!-- MODAL (hint / pembetulan) -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="panel">
+    <div class="ph">
+      <div class="kudos err"><span class="dot"></span><strong id="shTitle">Pembetulan</strong></div>
+      <button class="btn" id="closeSheet">Tutup</button>
+    </div>
+    <div class="pb">
+      <div id="shBody">—</div>
+      <div class="controls"><button class="btn primary" id="sheetOk">Faham</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===============
+// Escape Room Data
+// ===============
+// 5 puzzles → produce 5-letter password. Gunakan huruf: P1=Y, P2=A, P3=B, P4=T, P5=Y → "YABTY".
+const PASSWORD = "YABTY"; // case-insensitive
+let state = {i:0, score:0, solved:[false,false,false,false,false], letters:[null,null,null,null,null], start:Date.now()};
+
+// Helpers
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const fmt = sec => `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`;
+
+function setProgress(){
+  const done = state.solved.filter(Boolean).length;
+  $('#progress').textContent = `${done}/5`;
+  $('#score').textContent = state.score;
+  $('#bar').style.width = `${(done/5)*100}%`;
+  $('#keys').textContent = state.letters.map(x=>x||'—').join(' ');
+}
+
+function showModal(html){
+  $('#shBody').innerHTML = html; $('#sheet').classList.add('active'); $('#sheetOk').focus();
+}
+function hideModal(){ $('#sheet').classList.remove('active'); }
+
+function nextPuzzle(){
+  // Move to first unsolved puzzle
+  const idx = state.solved.findIndex(v=>!v);
+  state.i = (idx === -1 ? 4 : idx);
+  render();
+}
+
+function endGame(){
+  const t = Math.floor((Date.now()-state.start)/1000);
+  $('#rScore').textContent = `${state.score}/5`;
+  $('#rAcc').textContent = `${Math.round((state.score/5)*100)}%`;
+  $('#rTime').textContent = fmt(t);
+  $('#results').classList.add('active');
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+// =============
+// PUZZLE RENDER
+// =============
+function render(){
+  setProgress();
+  const i = state.i;
+  const titles = [
+    'Teka-teki #1 — Situasi MCQ',
+    'Teka-teki #2 — Padanan Seret & Lepas',
+    'Teka-teki #3 — Susun Keutamaan (Drag untuk susun)',
+    'Teka-teki #4 — Isian Frasa Sapaan',
+    'Teka-teki #5 — Kuiz Mini 3 Soalan'
+  ];
+  const tags = ['Sapaan YAB','Judicial vs. Politik','Precedent Negeri','Speaker Dewan','Campuran'];
+  $('#ptitle').textContent = titles[i];
+  $('#ptag').textContent = tags[i];
+
+  const host = $('#pbody');
+  host.innerHTML = '';
+  [renderP1, renderP2, renderP3, renderP4, renderP5][i](host);
+}
+
+// P1 — Multiple Choice
+function renderP1(host){
+  const html = `<div>Anda berada di majlis perasmian yang dirasmikan oleh <strong>Menteri Besar</strong>. Sapaan pembuka paling tepat semasa berucap?</div>`;
+  host.insertAdjacentHTML('beforeend', html);
+  const ops = [
+    {k:'YB', t:'Yang Berhormat (YB)'},
+    {k:'YAB', t:'Yang Amat Berhormat (YAB)'},
+    {k:'YA', t:'Yang Arif (YA)'},
+    {k:'YAA', t:'Yang Amat Arif (YAA)'}
+  ];
+  const box = document.createElement('div'); box.className='options'; host.appendChild(box);
+  ops.forEach((op,idx)=>{
+    const b = document.createElement('button'); b.className='opt'; b.innerHTML = `<strong>${op.t}</strong>`;
+    b.addEventListener('click',()=>{
+      $$('.opt').forEach(x=>x.disabled=true);
+      const correct = (op.k==='YAB');
+      if(correct){ b.classList.add('ok'); award(0,'Y'); } else { b.classList.add('err'); showModal('<strong>Pembetulan:</strong> Menteri Besar bertaraf <em>Yang Amat Berhormat (YAB)</em>. YAA/YA ialah sapaan kehakiman.'); }
+    });
+    box.appendChild(b);
+  });
+  host.appendChild(nav());
+}
+
+// P2 — Matching (Drag & Drop)
+function renderP2(host){
+  const html = `<div>Seret sapaan ke jawatan yang sepadan.</div>`; host.insertAdjacentHTML('beforeend', html);
+  const rows = [
+    {job:'Yang di-Pertua Negeri', ans:'TYT'},
+    {job:'Ketua Hakim Negara', ans:'YAA'},
+    {job:'Hakim Mahkamah Tinggi', ans:'YA'},
+    {job:'Menteri Persekutuan', ans:'YB'}
+  ];
+  const bank = ['YB','TYT','YAA','YA'];
+
+  const wrap = document.createElement('div'); wrap.className='dnd'; host.appendChild(wrap);
+  rows.forEach((r,i)=>{
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = `<div>${i+1}. <strong>${r.job}</strong></div><div class="drop" data-ans="${r.ans}" tabindex="0">Lepaskan di sini</div>`;
+    wrap.appendChild(row);
+  });
+  const bankBox = document.createElement('div'); bankBox.className='bank'; bankBox.setAttribute('aria-label','Bank sapaan');
+  bank.forEach(k=>{
+    const t = document.createElement('div'); t.className='token'; t.draggable=true; t.textContent=k; t.dataset.key=k; bankBox.appendChild(t);
+  });
+  host.appendChild(bankBox);
+
+  // DnD wiring
+  host.addEventListener('dragstart',e=>{ if(e.target.classList.contains('token')){ e.dataTransfer.setData('text/plain', e.target.dataset.key); }});
+  host.addEventListener('dragover',e=>{ if(e.target.classList.contains('drop')){ e.preventDefault(); }});
+  host.addEventListener('drop',e=>{
+    if(e.target.classList.contains('drop')){
+      e.preventDefault(); const k = e.dataTransfer.getData('text/plain');
+      e.target.textContent = k; e.target.dataset.fill = k; e.target.style.borderColor = '#2dd4bf';
+      // remove token
+      const tok = $(`.token[data-key="${k}"]`); if(tok) tok.remove();
+      checkP2();
+    }
+  });
+  function checkP2(){
+    const drops = $$('#pbody .drop');
+    if(drops.every(d=>d.dataset.fill)){
+      const ok = drops.every(d=>d.dataset.fill===d.dataset.ans);
+      if(ok){ award(1,'A'); } else { showModal('<strong>Pembetulan:</strong> Padanan tepat: TYT→Yang di-Pertua Negeri, YAA→Ketua Hakim Negara, YA→Hakim Mahkamah Tinggi, YB→Menteri.'); }
+    }
+  }
+  host.appendChild(nav());
+}
+
+// P3 — Sortable precedence
+function renderP3(host){
+  const html = `<div>Susun <em>keutamaan ringkas</em> (majlis negeri, versi pedagogi) dari <strong>paling tinggi → rendah</strong>.</div>`; host.insertAdjacentHTML('beforeend', html);
+  const items = [
+    {k:'YBrs', t:'YBrs. (Pengarah) — pegawai profesional'},
+    {k:'YB', t:'YB (Menteri/ADUN/MP)'},
+    {k:'YAB', t:'YAB (Menteri Besar/Ketua Menteri)'},
+    {k:'TYT', t:'TYT (Yang di-Pertua Negeri)'}
+  ];
+  // Start shuffled
+  const order = shuffle(items.slice());
+  const ul = document.createElement('ul'); ul.className='list';
+  order.forEach((it,i)=>{
+    const li = document.createElement('li'); li.className='item'; li.draggable=true; li.dataset.k = it.k;
+    li.innerHTML = `<span class="handle">≡</span> <strong>${it.t}</strong>`;
+    ul.appendChild(li);
+  });
+  host.appendChild(ul);
+
+  // Drag reordering
+  let dragEl=null; ul.addEventListener('dragstart',e=>{ if(e.target.classList.contains('item')){ dragEl=e.target; e.dataTransfer.effectAllowed='move'; }});
+  ul.addEventListener('dragover',e=>{ e.preventDefault(); const cur = e.target.closest('.item'); if(!cur||cur===dragEl) return; const rect = cur.getBoundingClientRect(); const before = (e.clientY - rect.top) < (rect.height/2); ul.insertBefore(dragEl, before?cur:cur.nextSibling); });
+  ul.addEventListener('drop',e=>{ e.preventDefault(); check(); });
+
+  function check(){
+    const seq = $$('#pbody .item').map(li=>li.dataset.k).join(',');
+    const expect = ['TYT','YAB','YB','YBrs'].join(',');
+    if(seq===expect){ award(2,'B'); } else { showModal('<strong>Petunjuk:</strong> (Versi mudah) TYT → YAB → YB → YBrs. Cuba ubah susunan.'); }
+  }
+  host.appendChild(nav());
+}
+
+// P4 — Short answer (Speaker)
+function renderP4(host){
+  host.insertAdjacentHTML('beforeend', '<div>Dalam Dewan Rakyat, apakah sapaan kepada <strong>Yang di-Pertua Dewan</strong> semasa persidangan?</div>');
+  const inp = document.createElement('input'); inp.placeholder='contoh: Tuan Yang di-Pertua'; inp.style.cssText='margin-top:10px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#0c1020;color:#e9ecf4'; host.appendChild(inp);
+  const row = document.createElement('div'); row.className='controls';
+  const btn = document.createElement('button'); btn.className='btn primary'; btn.textContent='Semak'; row.appendChild(btn);
+  host.appendChild(row);
+  btn.addEventListener('click',()=>{
+    const v = (inp.value||'').trim().toLowerCase();
+    const ok = v.replaceAll(/\s+/g,' ') === 'tuan yang di-pertua';
+    if(ok){ award(3,'T'); } else { showModal('Jawapan rujukan: <strong>Tuan Yang di-Pertua</strong>.'); }
+  });
+}
+
+// P5 — Mini quiz (3 Qs)
+function renderP5(host){
+  host.insertAdjacentHTML('beforeend','<div>Jawab 2/3 betul untuk menang.</div>');
+  const qs = [
+    {q:'Ketua Hakim Negara disapa…', ops:[['YAA',true],['YA',false],['YB',false],['TYT',false]]},
+    {q:'Senator lazim disapa…', ops:[['YB Senator',true],['YAB',false],['YBhg.',false],['YA',false]]},
+    {q:'Hakim Mahkamah Tinggi disapa…', ops:[['YA',true],['YAA',false],['YB',false],['YBrs.',false]]}
+  ];
+  const box = document.createElement('div'); box.className='options'; host.appendChild(box);
+  let correct=0, answered=0;
+  qs.forEach((x,xi)=>{
+    const card = document.createElement('div'); card.className='tile'; card.style.marginTop='8px'; card.innerHTML = `<strong>${xi+1}. ${x.q}</strong>`;
+    const inner = document.createElement('div'); inner.className='options';
+    x.ops.forEach(([t,is])=>{
+      const b = document.createElement('button'); b.className='opt'; b.innerHTML = `<strong>${t}</strong>`;
+      b.addEventListener('click',()=>{
+        if(b.disabled) return; answered++; $$('#pbody .tile:nth-of-type('+(xi+1)+') .opt').forEach(o=>o.disabled=true);
+        if(is){ b.classList.add('ok'); correct++; } else { b.classList.add('err'); }
+        if(answered===3){ if(correct>=2){ award(4,'Y'); } else { showModal('Cuba lagi. Petunjuk: YAA=Ketua Hakim Negara, YA=Hakim; Senator → YB Senator.'); } }
+      });
+      inner.appendChild(b);
+    });
+    card.appendChild(inner); box.appendChild(card);
+  });
+  host.appendChild(nav());
+}
+
+// Navigation helper (Next / Hint)
+function nav(){
+  const c = document.createElement('div'); c.className='controls';
+  const hint = document.createElement('button'); hint.className='btn'; hint.textContent='Petunjuk';
+  hint.addEventListener('click',()=>{
+    const hints=[
+      'YAB dipakai oleh ketua kerajaan (PM/TPM/MB/KM).',
+      'TYT=Yang di-Pertua Negeri; YAA/YA untuk kehakiman.',
+      'Susunan pedagodgi: TYT → YAB → YB → YBrs.',
+      'Dalam Dewan: “Tuan Yang di-Pertua”.',
+      'Bezakan YAA (ketua) vs YA (hakim-hakim).'
+    ]; showModal(`<strong>Petunjuk:</strong> ${hints[state.i]}`);
+  });
+  const next = document.createElement('button'); next.className='btn'; next.textContent='Teka-teki seterusnya →';
+  next.addEventListener('click',()=>{ state.i = Math.min(4, state.i+1); render(); });
+  c.append(hint,next); return c;
+}
+
+// Award on correct
+function award(idx, letter){
+  state.solved[idx] = true; if(!state.letters[idx]){ state.letters[idx] = letter; state.score++; }
+  setProgress();
+  showModal(`<div class="kudos ok"><span class="dot"></span><strong>Betul!</strong></div><div>Anda memperoleh aksara kunci: <span style="font-weight:900">${letter}</span></div>`);
+}
+
+// Unlock
+$('#unlock').addEventListener('click',()=>{
+  const v = ($('#pwd').value||'').trim().toUpperCase();
+  if(v.length!==5){ $('#pwdMsg').textContent = 'Masukkan 5 aksara.'; return; }
+  if(v===PASSWORD){ $('#pwdMsg').textContent = 'Dibuka!'; endGame(); } else { $('#pwdMsg').textContent = 'Kata laluan salah.'; }
+});
+
+// Timer & reset
+let timerInt = setInterval(()=>{ const t=Math.floor((Date.now()-state.start)/1000); $('#timer').textContent = fmt(t); },500);
+$('#reset').addEventListener('click',()=>{ state={i:0,score:0,solved:[false,false,false,false,false],letters:[null,null,null,null,null],start:Date.now()}; $('#results').classList.remove('active'); $('#pwd').value=''; $('#pwdMsg').textContent=''; render(); });
+$('#sheetOk').addEventListener('click', hideModal); $('#closeSheet').addEventListener('click', hideModal);
+
+// Utils
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// Boot
+render();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
